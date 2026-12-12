@@ -12,7 +12,17 @@ class JuegoList(generics.ListAPIView):
     serializer_class = JuegoSerializer
 
     def get_queryset(self):
-        return Juego.objects.select_related("categoria").filter(disponible=True)
+        juegos = Juego.objects.select_related("categoria").filter(disponible=True)
+
+        categoria = self.request.query_params.get("categoria", "")
+        buscar = self.request.query_params.get("buscar", "").strip()
+
+        if categoria.isdigit():
+            juegos = juegos.filter(categoria_id=int(categoria))
+        if buscar:
+            juegos = juegos.filter(nombre__icontains=buscar)
+
+        return juegos
 
 
 class JuegoDetail(generics.RetrieveAPIView):
