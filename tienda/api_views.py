@@ -1,7 +1,7 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
-from .models import Categoria, Juego
-from .serializers import CategoriaSerializer, JuegoSerializer
+from .models import Categoria, Juego, Pedido
+from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
 
 
 class CategoriaList(generics.ListAPIView):
@@ -34,3 +34,21 @@ class JuegoDetail(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Juego.objects.select_related("categoria").filter(disponible=True)
+
+
+class PedidoListCreate(generics.ListCreateAPIView):
+    serializer_class = PedidoSerializer
+
+    def get_queryset(self):
+        return (
+            Pedido.objects.filter(usuario=self.request.user)
+            .select_related("juego")
+            .order_by("-fecha")
+        )
+
+
+class PedidoDetail(generics.RetrieveAPIView):
+    serializer_class = PedidoSerializer
+
+    def get_queryset(self):
+        return Pedido.objects.filter(usuario=self.request.user)
