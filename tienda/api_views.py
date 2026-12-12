@@ -1,7 +1,23 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission
 from .models import Categoria, Juego, Pedido
 from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
+
+
+class StaffEscribe(BasePermission):
+    """Leer: cualquiera. Modificar: solo staff."""
+
+    def has_permission(self, request, view):
+        if request.method in SAFE_METHODS:
+            return True
+        return bool(request.user and request.user.is_staff)
+
+
+def juegos_visibles(request):
+    juegos = Juego.objects.select_related("categoria")
+    if request.user.is_authenticated and request.user.is_staff:
+        return juegos
+    return juegos.filter(disponible=True)
 
 
 class CategoriaList(generics.ListAPIView):
@@ -15,7 +31,7 @@ class JuegoList(generics.ListAPIView):
     serializer_class = JuegoSerializer
 
     def get_queryset(self):
-        juegos = Juego.objects.select_related("categoria").filter(disponible=True)
+        juegos = juegos_visibles(self.request)
 
         categoria = self.request.query_params.get("categoria", "")
         buscar = self.request.query_params.get("buscar", "").strip()
@@ -28,12 +44,13 @@ class JuegoList(generics.ListAPIView):
         return juegos
 
 
-class JuegoDetail(generics.RetrieveAPIView):
-    permission_classes = [AllowAny]
+class JuegoDetail(generics.RetrieveUpdateAPIView):
+    permission_classes = [StaffEscribe]
     serializer_class = JuegoSerializer
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_queryset(self):
-        return Juego.objects.select_related("categoria").filter(disponible=True)
+        return juegos_visibles(self.request)
 
 
 class PedidoListCreate(generics.ListCreateAPIView):
