@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import PedidoForm, RegistroForm
@@ -51,9 +52,20 @@ def catalogo(request):
     return render(request, "tienda/catalogo.html", contexto)
 
 
+@login_required
 def comprobante(request, codigo):
-    pedido = get_object_or_404(Pedido, codigo=codigo)
+    pedido = get_object_or_404(Pedido, codigo=codigo, usuario=request.user)
     return render(request, "tienda/comprobante.html", {"pedido": pedido})
+
+
+@login_required
+def mis_pedidos(request):
+    pedidos = (
+        Pedido.objects.filter(usuario=request.user)
+        .select_related("juego")
+        .order_by("-fecha")
+    )
+    return render(request, "tienda/mis_pedidos.html", {"pedidos": pedidos})
 
 
 def registro(request):
