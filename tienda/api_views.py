@@ -1,14 +1,17 @@
 from rest_framework import generics
+from rest_framework.permissions import AllowAny
 from .models import Categoria, Juego
 from .serializers import CategoriaSerializer, JuegoSerializer
 
 
 class CategoriaList(generics.ListAPIView):
+    permission_classes = [AllowAny]
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
 
 
 class JuegoList(generics.ListAPIView):
+    permission_classes = [AllowAny]
     serializer_class = JuegoSerializer
 
     def get_queryset(self):
@@ -26,6 +29,7 @@ class JuegoList(generics.ListAPIView):
 
 
 class JuegoDetail(generics.RetrieveAPIView):
+    permission_classes = [AllowAny]
     serializer_class = JuegoSerializer
 
     def get_queryset(self):
