@@ -8,6 +8,8 @@
         body { font-family: sans-serif; margin: 0; }
         nav { background: #222; padding: 12px 20px; }
         nav a { color: white; margin-right: 16px; text-decoration: none; }
+        nav span { color: white; margin-right: 16px; }
+        nav form { display: inline; }
         main { padding: 20px; }
         .grid { display: flex; flex-wrap: wrap; gap: 20px; }
         .card { border: 1px solid #ccc; padding: 12px; width: 220px; }
@@ -16,7 +18,17 @@
 </head>
 <body>
     <nav>
-         <a href="{% url 'registro' %}">Registrarse</a>
+        <a href="{% url 'catalogo' %}">Inicio</a>
+        {% if user.is_authenticated %}
+            <span>Hola, {{ user.first_name|default:user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Salir</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Entrar</a>
+            <a href="{% url 'registro' %}">Registrarse</a>
+        {% endif %}
     </nav>
     <main>
         {% block contenido %}{% endblock %}

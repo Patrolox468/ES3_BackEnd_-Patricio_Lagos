@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .forms import PedidoForm, RegistroForm 
+from .forms import PedidoForm, RegistroForm
 from .models import Categoria, Juego, Pedido
 
 
@@ -17,6 +17,7 @@ def detalle(request, juego_id):
     else:
         form = PedidoForm(juego=juego)
     return render(request, "tienda/detalle.html", {"juego": juego, "form": form})
+
 
 def catalogo(request):
     juegos = Juego.objects.filter(disponible=True).select_related("categoria")
@@ -41,16 +42,18 @@ def catalogo(request):
     }
     return render(request, "tienda/catalogo.html", contexto)
 
+
 def comprobante(request, codigo):
     pedido = get_object_or_404(Pedido, codigo=codigo)
     return render(request, "tienda/comprobante.html", {"pedido": pedido})
+
 
 def registro(request):
     if request.method == "POST":
         form = RegistroForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("catalogo")
+            return redirect("login")
     else:
         form = RegistroForm()
     return render(request, "tienda/registro.html", {"form": form})
