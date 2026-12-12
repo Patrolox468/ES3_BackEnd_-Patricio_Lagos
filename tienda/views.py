@@ -1,3 +1,4 @@
+from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import PedidoForm, RegistroForm
 from .models import Categoria, Juego, Pedido
@@ -5,17 +6,24 @@ from .models import Categoria, Juego, Pedido
 
 def detalle(request, juego_id):
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
-    if request.method == "POST" and juego.stock > 0:
-        form = PedidoForm(request.POST, juego=juego)
-        if form.is_valid():
-            pedido = form.save(commit=False)
-            pedido.juego = juego
-            pedido.save()
-            juego.stock -= pedido.cantidad
-            juego.save()
-            return redirect("comprobante", codigo=pedido.codigo)
-    else:
-        form = PedidoForm(juego=juego)
+    form = PedidoForm(juego=juego)
+
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if juego.stock > 0:
+            form = PedidoForm(request.POST, juego=juego)
+            if form.is_valid():
+                pedido = form.save(commit=False)
+                pedido.juego = juego
+                pedido.usuario = request.user
+                pedido.nombre = request.user.get_full_name() or request.user.username
+                pedido.correo = request.user.email
+                pedido.save()
+                juego.stock -= pedido.cantidad
+                juego.save()
+                return redirect("comprobante", codigo=pedido.codigo)
+
     return render(request, "tienda/detalle.html", {"juego": juego, "form": form})
 
 

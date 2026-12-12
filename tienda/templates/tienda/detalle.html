@@ -12,14 +12,17 @@
 <p><strong>Edad mínima:</strong> {{ juego.edad_minima }} años</p>
 <p><strong>Stock:</strong> {{ juego.stock }} unidades</p>
 <p>{{ juego.descripcion }}</p>
-    {% if juego.stock == 0 %}
+
+{% if juego.stock == 0 %}
     <p><strong>Agotado</strong></p>
-{% else %}
+{% elif user.is_authenticated %}
     <h2>Hacer pedido</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Pedir</button>
     </form>
+{% else %}
+    <p><a href="{% url 'login' %}?next={{ request.path }}">Inicia sesión para hacer un pedido</a></p>
 {% endif %}
 {% endblock %}
